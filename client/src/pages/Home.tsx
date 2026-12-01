@@ -40,6 +40,16 @@ const iconMap: Record<AreaIcon, ComponentType<{ size?: number; strokeWidth?: num
 
 const aboutHighlightIcons = [BadgeCheck, ShieldCheck, UsersRound, Award];
 
+const featuredAreaSlugs = [
+  "aposentadoria-por-idade",
+  "planejamento-previdenciario",
+  "beneficio-por-incapacidade-temporaria",
+  "aposentadoria-por-incapacidade-permanente",
+  "bpc-loas",
+  "beneficios-pessoa-com-deficiencia",
+  "pensao-por-morte",
+  "auxilio-acidente",
+];
 
 
 export default function Home() {
@@ -51,6 +61,11 @@ export default function Home() {
   const officeDirectionsLink = mapsDirectionsLink(officeAddress);
   const [form, setForm] = useState({ name: "", phone: "", email: "", subject: "", message: "" });
   const [sentMessage, setSentMessage] = useState("");
+  const [showAllAreas, setShowAllAreas] = useState(false);
+  const featuredAreas = featuredAreaSlugs
+    .map((slug) => home.areas.find((area) => area.slug === slug))
+    .filter((area): area is (typeof home.areas)[number] => Boolean(area));
+  const visibleAreas = showAllAreas ? home.areas : featuredAreas;
 
   const submitContact = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -121,7 +136,7 @@ export default function Home() {
           <p className="section-side-copy">{home.areasDescription}</p>
         </div>
         <div className="content-width areas-grid">
-          {home.areas.filter((area) => area.title.trim() || area.summary.trim() || area.slug.trim()).map((area) => {
+          {visibleAreas.filter((area) => area.title.trim() || area.summary.trim() || area.slug.trim()).map((area) => {
             const Icon = iconMap[area.icon];
             return (
               <Link href={`/areas/${area.slug}`} className="area-card" key={area.slug}>
@@ -131,6 +146,17 @@ export default function Home() {
               </Link>
             );
           })}
+        </div>
+        <div className="content-width areas-footer">
+          <button
+            type="button"
+            className="areas-more-link"
+            aria-expanded={showAllAreas}
+            onClick={() => setShowAllAreas((current) => !current)}
+          >
+            {showAllAreas ? "Mostrar menos" : "Ver todas as áreas"}
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
         </div>
       </section>
 
