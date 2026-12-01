@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { lazy, Suspense } from "react";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
+import Seo from "./components/Seo";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import AreaDetail from "./pages/AreaDetail";
 import Home from "./pages/Home";
@@ -20,7 +21,9 @@ const AdminResetPassword = lazy(() => import("./pages/AdminResetPassword"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 function Router() {
   return (
-    <Switch>
+    <>
+      <Seo />
+      <Switch>
       <Route path={"/"} component={Home} />
       <Route path="/areas/:slug" component={AreaDetail} />
       <Route path="/blog" component={Blog} />
@@ -31,7 +34,8 @@ function Router() {
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
-    </Switch>
+      </Switch>
+    </>
   );
 }
 
