@@ -174,9 +174,10 @@ export function normalizeArticle(value: unknown): ArticleInput | null {
       : Array.isArray(legacyParagraphs)
         ? legacyParagraphs.map((paragraph) => `<p>${clean(paragraph, 7000)}</p>`).join("")
         : "";
+    const sanitizedBody = sanitizeArticleBody(html);
     return {
       heading: clean((section as { heading?: unknown }).heading, 180),
-      body: sanitizeArticleBody(html).slice(0, 20000),
+      body: sanitizedBody.length <= 1_100_000 ? sanitizedBody : "",
     };
   }).filter((section) => section.heading && section.body).slice(0, 24) : [];
 

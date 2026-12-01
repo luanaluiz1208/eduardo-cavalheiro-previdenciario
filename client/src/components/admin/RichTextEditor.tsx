@@ -71,13 +71,42 @@ function Toolbar({ editor }: { editor: Editor }) {
       window.alert("Selecione um arquivo de imagem.");
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      window.alert("A imagem deve ter no máximo 5 MB.");
+    if (file.size > 10 * 1024 * 1024) {
+      window.alert("A imagem deve ter no máximo 10 MB.");
       return;
     }
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === "string") editor.chain().focus().setImage({ src: reader.result, alt: file.name }).run();
+      if (typeof reader.result !== "string") return;
+      if (file.type === "image/gif") {
+        if (reader.result.length > 1_100_000) {
+          window.alert("Este GIF ficou muito grande. Escolha um GIF menor que 800 KB.");
+          return;
+        }
+        editor.chain().focus().setImage({ src: reader.result, alt: file.name }).run();
+        return;
+      }
+      const image = new Image();
+      image.onerror = () => window.alert("O arquivo não é uma imagem válida.");
+      image.onload = () => {
+        const max = 1400;
+        const ratio = Math.min(1, max / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * ratio));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * ratio));
+        const context = canvas.getContext("2d");
+        if (!context) { window.alert("Não foi possível preparar a imagem."); return; }
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const compressed = canvas.toDataURL("image/jpeg", .78);
+        if (compressed.length > 1_100_000) {
+          window.alert("A imagem ainda ficou muito grande após a compactação. Escolha uma imagem menor.");
+          return;
+        }
+        editor.chain().focus().setImage({ src: compressed, alt: file.name }).run();
+      };
+      image.src = reader.result;
     };
     reader.readAsDataURL(file);
   }
