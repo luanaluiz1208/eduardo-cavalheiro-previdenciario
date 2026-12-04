@@ -2,14 +2,14 @@ import { useMemo, useState } from "react";
 import { ArrowRight, ArrowUpRight, CalendarDays, Clock3, Filter, Search } from "lucide-react";
 import { Link } from "wouter";
 import SiteShell from "@/components/SiteShell";
-import { useBlogArticles } from "@/data/blog";
+import { useBlogArticlesWithStatus } from "@/data/blog";
 
 export default function Blog() {
   const [category, setCategory] = useState("Todos");
   const [search, setSearch] = useState("");
   const [visibleCount, setVisibleCount] = useState(9);
   const [showAllCategories, setShowAllCategories] = useState(false);
-  const articles = useBlogArticles();
+  const { articles, loading } = useBlogArticlesWithStatus();
   const categoryKey = (value: string) => value.trim().toLocaleLowerCase("pt-BR");
   const featured = articles[0];
   const categories = useMemo(() => ["Todos", ...Array.from(new Map(articles.map((article) => [categoryKey(article.category), article.category.trim()])).values())], [articles]);
@@ -33,8 +33,8 @@ export default function Blog() {
   const quickTopics = ["Benefícios assistenciais", "Aposentadoria", "Benefícios por incapacidade", "Pensão por morte"];
   const filteredArticles = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("pt-BR");
-    return articles.filter((article, index) => {
-      if (index === 0) return false;
+    return articles.filter((article) => {
+      if (featured && article.slug === featured.slug) return false;
       const matchesCategory = category === "Todos" || categoryKey(article.category) === categoryKey(category);
       const searchable = `${article.title} ${article.excerpt} ${article.category}`.toLocaleLowerCase("pt-BR");
       return matchesCategory && (!query || searchable.includes(query));
@@ -97,7 +97,11 @@ export default function Blog() {
           {visibleCategories.map((item) => <button key={item} type="button" className={category === item ? "active" : ""} aria-pressed={category === item} onClick={() => selectCategory(item)}>{item}</button>)}
           {categories.length > featuredCategories.length ? <button type="button" className="category-more-button" aria-expanded={showAllCategories} aria-controls="category-filter" onClick={() => setShowAllCategories((current) => !current)}>{showAllCategories ? "Mostrar menos" : "Ver mais temas"}</button> : null}
         </div>
-        {paginatedArticles.length ? <div className="blog-grid">
+        {loading ? <div className="blog-empty-state" role="status" aria-live="polite">
+          <Search size={20} aria-hidden="true" />
+          <h3>Carregando artigos</h3>
+          <p>Estamos preparando as publicações mais recentes para você.</p>
+        </div> : paginatedArticles.length ? <div className="blog-grid">
           {paginatedArticles.map((article, index) => (
             <Link href={`/blog/${article.slug}`} className="blog-card" key={article.slug}>
               <div className="blog-card-top"><span className="blog-card-number">{String(index + 2).padStart(2, "0")}</span><span className="blog-card-category">{article.category}</span></div>
@@ -105,7 +109,12 @@ export default function Blog() {
               <div className="blog-card-footer"><div className="blog-card-meta"><span><CalendarDays size={14} />{article.date}</span><span><Clock3 size={14} />{article.readTime}</span></div><span className="blog-card-arrow"><ArrowRight size={18} /></span></div>
             </Link>
           ))}
-        </div> : <div className="blog-empty-state"><Search size={20} /><h3>Nenhum artigo encontrado</h3><p>Tente outra palavra ou escolha uma categoria para continuar a leitura.</p><button type="button" className="text-link" onClick={() => { setSearch(""); setCategory("Todos"); }}>Limpar filtros <ArrowRight size={16} /></button></div>}
+        </div> : <div className="blog-empty-state">
+          <Search size={20} aria-hidden="true" />
+          <h3>{articles.length ? "Nenhum artigo corresponde aos filtros" : "Ainda não há artigos publicados"}</h3>
+          <p>{articles.length ? "Tente outra palavra ou escolha uma categoria para continuar a leitura." : "Novos conteúdos previdenciários serão publicados aqui em breve."}</p>
+          {articles.length ? <button type="button" className="text-link" onClick={() => { setSearch(""); setCategory("Todos"); }}>Limpar filtros <ArrowRight size={16} /></button> : <Link href="/#contato" className="text-link">Falar com o escritório <ArrowRight size={16} /></Link>}
+        </div>}
         {filteredArticles.length > visibleCount ? <div className="blog-more-actions"><button type="button" onClick={() => setVisibleCount((current) => current + 9)} className="button button-navy blog-more-button">Ver mais artigos <ArrowUpRight size={16} /></button></div> : null}
       </section>
 
