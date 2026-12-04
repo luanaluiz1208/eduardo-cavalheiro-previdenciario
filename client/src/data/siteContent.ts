@@ -48,7 +48,7 @@ export type HomeEditableContent = {
 export type SiteImageKey = "heroBackground" | "heroPortrait" | "aboutPortrait" | "commitmentLogo" | "headerLogo";
 export type SiteImages = Record<SiteImageKey, string>;
 export const siteImageDefaults: SiteImages = {
-  heroBackground: "/assets/hero-arquivo-previdenciario.jpg",
+  heroBackground: "/assets/hero-arquivo-previdenciario.webp",
   heroPortrait: "/assets/eduardo-ferreira-cavalheiro-principal.jpeg",
   aboutPortrait: "/assets/eduardo-ferreira-cavalheiro-segunda.jpeg",
   commitmentLogo: "/assets/logo-eduardo-ferreira-cavalheiro-original.jpeg",
@@ -122,13 +122,25 @@ export function parseSiteImages(value?: string): SiteImages {
 export function mapsSearchLink(address: string) { return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`; }
 export function mapsDirectionsLink(address: string) { return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`; }
 
+type ContentPayload = { content?: Partial<SiteContentValues> & Record<string, string> } | null;
+let contentRequest: Promise<ContentPayload> | null = null;
+
+function fetchContent() {
+  if (!contentRequest) {
+    contentRequest = fetch("/api/content")
+      .then((response) => response.ok ? response.json() : null)
+      .catch(() => null);
+  }
+  return contentRequest;
+}
+
 export function useSiteContent(): SiteContentValues {
   const [content, setContent] = useState<SiteContentValues>(siteContentDefaults);
   useEffect(() => {
     let active = true;
-    fetch("/api/content").then((response) => response.ok ? response.json() : null).then((payload: { content?: Partial<SiteContentValues> } | null) => {
+    fetchContent().then((payload: ContentPayload) => {
       if (active && payload?.content) setContent((current) => ({ ...current, ...payload.content }));
-    }).catch(() => undefined);
+    });
     return () => { active = false; };
   }, []);
   return content;
@@ -138,9 +150,9 @@ export function useHomeContent(): HomeEditableContent {
   const [content, setContent] = useState<HomeEditableContent>(homeContentDefaults);
   useEffect(() => {
     let active = true;
-    fetch("/api/content").then((response) => response.ok ? response.json() : null).then((payload: { content?: Record<string, string> } | null) => {
+    fetchContent().then((payload: ContentPayload) => {
       if (active) setContent(parseHomeContent(payload?.content?.homeContent));
-    }).catch(() => undefined);
+    });
     return () => { active = false; };
   }, []);
   return content;
@@ -150,9 +162,9 @@ export function useSiteImages(): SiteImages {
   const [images, setImages] = useState<SiteImages>(siteImageDefaults);
   useEffect(() => {
     let active = true;
-    fetch("/api/content").then((response) => response.ok ? response.json() : null).then((payload: { content?: Record<string, string> } | null) => {
+    fetchContent().then((payload: ContentPayload) => {
       if (active) setImages(parseSiteImages(payload?.content?.homeImages));
-    }).catch(() => undefined);
+    });
     return () => { active = false; };
   }, []);
   return images;

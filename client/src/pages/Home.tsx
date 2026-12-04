@@ -98,7 +98,7 @@ export default function Home() {
           <div className="hero-portrait-wrap" aria-label="Eduardo Ferreira Cavalheiro">
             <div className="portrait-index" aria-hidden="true">EC<br /><span>26.639/23</span></div>
             <div className="portrait-frame">
-              <img src={images.heroPortrait} alt="Eduardo Ferreira Cavalheiro" className="hero-portrait" />
+              <img src={images.heroPortrait} alt="Eduardo Ferreira Cavalheiro" className="hero-portrait" width="960" height="1280" loading="eager" fetchPriority="high" decoding="async" />
               <div className="portrait-caption"><span>Eduardo Ferreira Cavalheiro</span><small>Advogado Previdenciarista · OAB/RJ nº 26.639/23</small></div>
             </div>
           </div>
@@ -108,7 +108,7 @@ export default function Home() {
       <section id="sobre" className="section section-paper about-section traced-section">
         <div className="content-width offset-grid">
           <div className="section-intro narrow-intro about-photo" aria-label="Eduardo Ferreira Cavalheiro em apresentação profissional">
-            <img src={images.aboutPortrait} alt="Eduardo Ferreira Cavalheiro" />
+            <img src={images.aboutPortrait} alt="Eduardo Ferreira Cavalheiro" width="1200" height="1600" loading="lazy" decoding="async" />
           </div>
           <div className="about-copy">
             <h2 className="about-name">{home.aboutName}</h2>
