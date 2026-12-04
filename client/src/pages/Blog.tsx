@@ -8,10 +8,28 @@ export default function Blog() {
   const [category, setCategory] = useState("Todos");
   const [search, setSearch] = useState("");
   const [visibleCount, setVisibleCount] = useState(9);
+  const [showAllCategories, setShowAllCategories] = useState(false);
   const articles = useBlogArticles();
   const categoryKey = (value: string) => value.trim().toLocaleLowerCase("pt-BR");
   const featured = articles[0];
   const categories = useMemo(() => ["Todos", ...Array.from(new Map(articles.map((article) => [categoryKey(article.category), article.category.trim()])).values())], [articles]);
+  const featuredCategories = useMemo(() => {
+    const priorityKeywords = [
+      "aposentadoria",
+      "benefícios por incapacidade",
+      "benefícios assistenciais",
+      "bpc/loas",
+      "pensão por morte",
+      "auxílio-acidente",
+      "pessoa com deficiência",
+    ];
+    const prioritized = priorityKeywords
+      .map((keyword) => categories.find((item) => categoryKey(item).includes(keyword)))
+      .filter((item): item is string => Boolean(item));
+    const fallback = categories.filter((item) => item !== "Todos" && !prioritized.includes(item));
+    return ["Todos", ...Array.from(new Set([...prioritized, ...fallback])).slice(0, 7)];
+  }, [categories]);
+  const visibleCategories = showAllCategories ? categories : featuredCategories;
   const quickTopics = ["Benefícios assistenciais", "Aposentadoria", "Benefícios por incapacidade", "Pensão por morte"];
   const filteredArticles = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("pt-BR");
@@ -74,9 +92,10 @@ export default function Blog() {
             {search ? <button type="button" onClick={() => setSearch("")} aria-label="Limpar busca">×</button> : null}
           </div>
         </div>
-        <div className="category-filter" aria-label="Filtrar artigos por categoria">
+        <div className="category-filter" id="category-filter" aria-label="Filtrar artigos por categoria">
           <Filter size={15} aria-hidden="true" />
-          {categories.map((item) => <button key={item} type="button" className={category === item ? "active" : ""} aria-pressed={category === item} onClick={() => selectCategory(item)}>{item}</button>)}
+          {visibleCategories.map((item) => <button key={item} type="button" className={category === item ? "active" : ""} aria-pressed={category === item} onClick={() => selectCategory(item)}>{item}</button>)}
+          {categories.length > featuredCategories.length ? <button type="button" className="category-more-button" aria-expanded={showAllCategories} aria-controls="category-filter" onClick={() => setShowAllCategories((current) => !current)}>{showAllCategories ? "Mostrar menos" : "Ver mais temas"}</button> : null}
         </div>
         {paginatedArticles.length ? <div className="blog-grid">
           {paginatedArticles.map((article, index) => (

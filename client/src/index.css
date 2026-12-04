@@ -403,6 +403,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .category-filter { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .4rem; color: rgba(11,30,53,.55); }
 .category-filter button { border: 1px solid rgba(11,30,53,.16); background: transparent; color: rgba(11,30,53,.72); cursor: pointer; padding: .55rem .75rem; font: inherit; font-size: .74rem; transition: .18s ease; }
 .category-filter button:hover, .category-filter button.active { background: var(--navy, #0b1e35); color: #f8f5ef; border-color: var(--navy, #0b1e35); }
+.category-filter .category-more-button { border-color: transparent; padding-inline: .35rem; color: #9a7737; font-weight: 800; }
+.category-filter .category-more-button:hover, .category-filter .category-more-button:focus-visible { border-color: rgba(154,119,55,.45); background: transparent; color: var(--navy, #0b1e35); outline: none; }
 .blog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .blog-card { min-height: 23rem; position: relative; display: flex; flex-direction: column; padding: 1.5rem; border: 1px solid rgba(11,30,53,.14); color: var(--navy, #0b1e35); text-decoration: none; background: #fcfaf6; transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
 .blog-card:hover { transform: translateY(-4px); border-color: #c49a44; box-shadow: 0 .9rem 1.8rem rgba(11,30,53,.08); }
