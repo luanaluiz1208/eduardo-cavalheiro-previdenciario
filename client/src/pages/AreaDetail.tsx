@@ -9,6 +9,13 @@ import SiteShell from "@/components/SiteShell";
 import { whatsappLink } from "@/data/areas";
 import { useHomeContent, useSiteContent } from "@/data/siteContent";
 
+function supportSteps(value: string) {
+  return value
+    .split(/(?<=\.)\s+(?=[A-ZÁÉÍÓÚÀÂÊÔÃÕÇ])/u)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
 export default function AreaDetail() {
   const params = useParams<{ slug: string }>();
   const home = useHomeContent();
@@ -47,7 +54,8 @@ export default function AreaDetail() {
       <section className="detail-content-section" id="requisitos">
         <div className="content-width detail-layout">
           <aside className="detail-aside">
-            <p>Leitura orientativa</p>
+            <p>Nesta página</p>
+            <strong className="detail-aside-area">{area.shortTitle}</strong>
             <a href="#quem-tem-direito">Quem pode ter direito</a>
             <a href="#requisitos-gerais">Requisitos gerais</a>
             <a href="#como-auxiliamos">Como podemos auxiliar</a>
@@ -57,14 +65,19 @@ export default function AreaDetail() {
           <div className="detail-main">
             <article className="detail-block" id="quem-tem-direito">
               <div className="detail-icon"><Scale size={24} strokeWidth={1.5} aria-hidden="true" /></div>
-              <p className="eyebrow">Quem pode ter direito</p>
-              <h2>O ponto de partida é entender se a sua história se encaixa na proteção prevista.</h2>
-              <p className="detail-lead">{area.who}</p>
+              <p className="eyebrow">Entenda esta área</p>
+              <h2>Quando esta orientação pode fazer sentido</h2>
+              <p className="detail-lead detail-lead-emphasis">{area.summary}</p>
+              <div className="detail-context-card">
+                <p className="detail-context-label">Quem costuma buscar orientação</p>
+                <p>{area.who}</p>
+              </div>
             </article>
 
             <article className="detail-block requirements-block" id="requisitos-gerais">
               <p className="eyebrow">Requisitos gerais</p>
-              <h2>O que normalmente é analisado</h2>
+              <h2>O que será conferido no seu caso</h2>
+              <p className="requirements-intro">Cada situação depende da data dos fatos, dos documentos disponíveis e do histórico previdenciário. Estes são os pontos que normalmente orientam uma primeira análise.</p>
               <ul className="requirements-list">
                 {area.requirements.map((requirement) => <li key={requirement}><span><Check size={15} aria-hidden="true" /></span>{requirement}</li>)}
               </ul>
@@ -73,9 +86,12 @@ export default function AreaDetail() {
 
             <article className="detail-block support-block" id="como-auxiliamos">
               <div className="detail-icon"><ShieldCheck size={24} strokeWidth={1.5} aria-hidden="true" /></div>
-              <p className="eyebrow">Como um advogado pode auxiliar</p>
-              <h2>Documentos bem organizados e uma rota compreensível fazem diferença.</h2>
-              <p className="detail-lead">{area.support}</p>
+              <p className="eyebrow">Como podemos auxiliar</p>
+              <h2>Uma análise organizada ajuda a definir os próximos passos</h2>
+              <p className="detail-lead">O trabalho começa pela compreensão da sua história e pela conferência dos documentos. A partir disso, é possível avaliar o caminho administrativo ou judicial adequado, sem antecipar um resultado antes da análise individual.</p>
+              <ul className="support-steps">
+                {supportSteps(area.support).map((step) => <li key={step}><span><Check size={15} aria-hidden="true" /></span><p>{step}</p></li>)}
+              </ul>
               <a href={whatsappLink(contactMessage, site.whatsapp)} className="button button-navy" target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden="true" /> Solicitar orientação</a>
             </article>
 
