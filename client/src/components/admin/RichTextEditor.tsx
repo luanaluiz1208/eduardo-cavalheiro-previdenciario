@@ -112,8 +112,9 @@ function Toolbar({ editor }: { editor: Editor }) {
   }
 
   function addSymbol(symbol: string) {
+    // Nó de texto literal: evita que o parser do Tiptap interprete ou descarte o símbolo.
     const { from, to } = editor.state.selection;
-    editor.chain().focus().insertContentAt({ from, to }, `${symbol} `).run();
+    editor.chain().focus().insertContentAt({ from, to }, { type: "text", text: `${symbol} ` }).run();
   }
 
   function toggleList(type: "bulletList" | "orderedList") {
