@@ -98,6 +98,28 @@ export default function Home() {
     };
   }, []);
 
+  useEffect(() => {
+    const revealTargets = Array.from(document.querySelectorAll<HTMLElement>(".motion-section, .area-card, .about-highlight"));
+    if (!revealTargets.length) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      revealTargets.forEach((element) => element.classList.add("is-visible"));
+      return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+
+    revealTargets.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, []);
+
   const submitContact = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const text = `Olá, Eduardo. Meu nome é ${form.name || ""}.\n\nAssunto: ${form.subject || "Não informado"}\nTelefone: ${form.phone || "Não informado"}\nE-mail: ${form.email || "Não informado"}\n\nMensagem: ${form.message || "Gostaria de receber orientação sobre meu caso previdenciário."}`;
@@ -138,10 +160,10 @@ export default function Home() {
 
       <section id="sobre" className="section section-paper about-section traced-section">
         <div className="content-width offset-grid">
-          <div className="section-intro narrow-intro about-photo" aria-label="Eduardo Ferreira Cavalheiro em apresentação profissional">
+          <div className="section-intro narrow-intro about-photo motion-section" aria-label="Eduardo Ferreira Cavalheiro em apresentação profissional">
             <img src={images.aboutPortrait} alt="Eduardo Ferreira Cavalheiro" width="1200" height="1600" loading="lazy" decoding="async" />
           </div>
-          <div className="about-copy">
+          <div className="about-copy motion-section">
             <h2 className="about-name">{home.aboutName}</h2>
             <p className="lead-copy">{home.aboutLead}</p>
             <p>{home.aboutBody}</p>
@@ -166,7 +188,7 @@ export default function Home() {
           <h2>{home.areasTitle}</h2>
           <p className="section-side-copy">{home.areasDescription}</p>
         </div>
-        <div className="content-width areas-grid">
+        <div className="content-width areas-grid motion-section">
           {visibleAreas.filter((area) => area.title.trim() || area.summary.trim() || area.slug.trim()).map((area) => {
             const Icon = iconMap[area.icon];
             return (
@@ -193,7 +215,7 @@ export default function Home() {
 
       <section id="duvidas" className="section faq-section traced-section">
         <div className="content-width faq-layout">
-          <div className="faq-intro">
+          <div className="faq-intro motion-section">
             <p className="eyebrow gold-eyebrow">{home.faqsEyebrow}</p>
             <h2>{home.faqsTitle}</h2>
             <p>{home.faqsDescription}</p>
@@ -202,7 +224,7 @@ export default function Home() {
               <Link className="button button-outline-light" href="/blog"><BookOpen size={18} aria-hidden="true" /> Ler o blog</Link>
             </div>
           </div>
-          <Accordion type="single" collapsible className="faq-accordion">
+          <Accordion type="single" collapsible className="faq-accordion motion-section">
             {home.faqs.filter((faq) => faq.question.trim() || faq.answer.trim()).map((faq, index) => (
               <AccordionItem value={`faq-${index}`} key={faq.question}>
                 <AccordionTrigger>{faq.question}</AccordionTrigger>
@@ -215,7 +237,7 @@ export default function Home() {
 
       <section id="contato" className="section section-paper contact-section traced-section">
         <div className="content-width contact-layout">
-          <div className="contact-copy">
+          <div className="contact-copy motion-section">
             <p className="eyebrow">{home.contactEyebrow}</p>
             <h2>{home.contactTitle}</h2>
             <p>{home.contactDescription}</p>
@@ -240,7 +262,7 @@ export default function Home() {
             </div>
           </div>
 
-          <form className="contact-form" onSubmit={submitContact}>
+          <form className="contact-form motion-section" onSubmit={submitContact}>
             <div className="form-heading"><FileCheck2 size={21} aria-hidden="true" /><div><p>Mensagem inicial</p><small>Ao enviar, você será direcionado ao WhatsApp.</small></div></div>
             <label>Nome completo<input required value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Como podemos chamar você?" /></label>
             <div className="form-two-columns">
