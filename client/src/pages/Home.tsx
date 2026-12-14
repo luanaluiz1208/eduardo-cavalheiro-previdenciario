@@ -3,7 +3,7 @@
  * Objetivo da página: transformar uma dúvida previdenciária em um próximo passo claro de contato, sem promessas de resultado.
  */
 
-import { FormEvent, useState, type ComponentType } from "react";
+import { FormEvent, useEffect, useRef, useState, type ComponentType } from "react";
 import { Link } from "wouter";
 import {
   Accessibility, Activity, ArrowDownRight, ArrowRight, Baby, BadgeCheck, BookOpen,
@@ -56,6 +56,7 @@ export default function Home() {
   const content = useSiteContent();
   const home = useHomeContent();
   const images = useSiteImages();
+  const heroRef = useRef<HTMLElement | null>(null);
   const officeAddress = content.officeAddress;
   const officeMapsLink = mapsSearchLink(officeAddress);
   const officeDirectionsLink = mapsDirectionsLink(officeAddress);
@@ -67,6 +68,36 @@ export default function Home() {
     .filter((area): area is (typeof home.areas)[number] => Boolean(area));
   const visibleAreas = showAllAreas ? home.areas : featuredAreas;
 
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+
+    const resetParallax = () => {
+      hero.style.setProperty("--hero-grid-x", "0px");
+      hero.style.setProperty("--hero-grid-y", "0px");
+      hero.style.setProperty("--hero-photo-x", "0px");
+      hero.style.setProperty("--hero-photo-y", "0px");
+    };
+
+    const updateParallax = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      const bounds = hero.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+      const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+      hero.style.setProperty("--hero-grid-x", `${(x * -16).toFixed(2)}px`);
+      hero.style.setProperty("--hero-grid-y", `${(y * -10).toFixed(2)}px`);
+      hero.style.setProperty("--hero-photo-x", `${(x * 8).toFixed(2)}px`);
+      hero.style.setProperty("--hero-photo-y", `${(y * 6).toFixed(2)}px`);
+    };
+
+    hero.addEventListener("pointermove", updateParallax, { passive: true });
+    hero.addEventListener("pointerleave", resetParallax);
+    return () => {
+      hero.removeEventListener("pointermove", updateParallax);
+      hero.removeEventListener("pointerleave", resetParallax);
+    };
+  }, []);
+
   const submitContact = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const text = `Olá, Eduardo. Meu nome é ${form.name || ""}.\n\nAssunto: ${form.subject || "Não informado"}\nTelefone: ${form.phone || "Não informado"}\nE-mail: ${form.email || "Não informado"}\n\nMensagem: ${form.message || "Gostaria de receber orientação sobre meu caso previdenciário."}`;
@@ -76,7 +107,7 @@ export default function Home() {
 
   return (
     <SiteShell>
-      <section className="hero-section" aria-labelledby="hero-title">
+      <section ref={heroRef} className="hero-section" aria-labelledby="hero-title">
         <div className="hero-background" style={{ backgroundImage: `linear-gradient(90deg, rgba(11,31,58,0.98) 0%, rgba(11,31,58,0.93) 47%, rgba(11,31,58,0.66) 100%), url('${images.heroBackground}')` }} />
         <div className="hero-journey-rail" aria-hidden="true"><span>01</span><i /></div>
         <div className="content-width hero-grid">
