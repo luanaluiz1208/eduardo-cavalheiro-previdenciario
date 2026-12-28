@@ -1424,3 +1424,87 @@ main:focus { outline: 0; }
   .detail-context-card { padding: 1.1rem 1rem; }
   .detail-lead-emphasis { font-size: 1rem; }
 }
+
+/* Camada de acabamento premium: profundidade discreta, ritmo e microinterações consistentes. */
+:where(.area-card, .blog-card, .blog-featured-card, .contact-form, .contact-location-card, .detail-context-card) {
+  border-radius: 5px;
+}
+
+:where(.button, .header-cta, .areas-more-link, .blog-more-button) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button:not(.button-outline-light), .header-cta {
+  position: relative;
+  overflow: hidden;
+}
+
+.button:not(.button-outline-light)::after, .header-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -75%;
+  width: 42%;
+  transform: skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+  transition: left .55s cubic-bezier(.23,1,.32,1);
+  pointer-events: none;
+}
+
+.button:not(.button-outline-light):hover::after, .header-cta:hover::after {
+  left: 135%;
+}
+
+.contact-form:hover {
+  box-shadow: 0 24px 52px rgba(11,31,58,.13);
+}
+
+.blog-hero::after {
+  transform-origin: center;
+}
+
+.detail-hero::before {
+  background-position: 0 0, 0 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-shell > main {
+    animation: premium-page-enter .65s cubic-bezier(.23,1,.32,1) both;
+  }
+
+  .blog-hero::after {
+    animation: premium-orbit 18s ease-in-out infinite alternate;
+  }
+
+  .detail-hero::before {
+    animation: premium-detail-grid 22s linear infinite;
+  }
+
+  .contact-form {
+    background-position: 0 0, 0 0;
+    animation: premium-paper-shift 24s linear infinite;
+  }
+
+  @keyframes premium-page-enter {
+    from { opacity: .72; }
+    to { opacity: 1; }
+  }
+
+  @keyframes premium-orbit {
+    from { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    to { transform: translate3d(-1.5rem, 1rem, 0) rotate(8deg) scale(1.04); }
+  }
+
+  @keyframes premium-detail-grid {
+    from { background-position: 0 0, 0 0; }
+    to { background-position: 0 0, 30px 30px; }
+  }
+
+  @keyframes premium-paper-shift {
+    from { background-position: 0 0, 0 0; }
+    to { background-position: 15px 15px, -15px -15px; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button:not(.button-outline-light)::after, .header-cta::after { display: none; }
+}
