@@ -3,7 +3,7 @@
  * Este componente preserva a mesma rota de contato e a assinatura institucional em todas as páginas.
  */
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { Instagram, Mail, MapPin, Menu, Phone, X } from "lucide-react";
 import { whatsappLink } from "@/data/areas";
@@ -27,6 +27,33 @@ export default function SiteShell({ children }: SiteShellProps) {
   const content = useSiteContent();
   const images = useSiteImages();
   const officeMapsLink = mapsSearchLink(content.officeAddress);
+
+  useEffect(() => {
+    const targets = Array.from(document.querySelectorAll<HTMLElement>(
+      "main section:not(.hero-section):not(.motion-section), main article, main .blog-featured-card, main .blog-card, main .detail-block"
+    ));
+    if (!targets.length) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      targets.forEach((target) => target.classList.add("is-visible"));
+      return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -7% 0px" });
+
+    targets.forEach((target) => {
+      target.classList.add("site-motion-target");
+      observer.observe(target);
+    });
+    return () => observer.disconnect();
+  }, [location]);
 
   const closeMenu = () => setMenuOpen(false);
 
