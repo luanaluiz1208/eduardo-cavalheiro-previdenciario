@@ -189,11 +189,11 @@ export default function Home() {
           <p className="section-side-copy">{home.areasDescription}</p>
         </div>
         <div className="content-width areas-grid motion-section">
-          {visibleAreas.filter((area) => area.title.trim() || area.summary.trim() || area.slug.trim()).map((area) => {
+          {visibleAreas.filter((area) => area.title.trim() || area.summary.trim() || area.slug.trim()).map((area, index) => {
             const Icon = iconMap[area.icon];
             return (
               <Link href={`/areas/${area.slug}`} className="area-card" key={area.slug}>
-                <div className="area-card-top"><span className="area-number">{area.number}</span><span className="area-icon"><Icon size={21} strokeWidth={1.7} aria-hidden="true" /></span></div>
+                <div className="area-card-top"><span className="area-number">{String(index + 1).padStart(2, "0")}</span><span className="area-icon"><Icon size={21} strokeWidth={1.7} aria-hidden="true" /></span></div>
                 <div><h3>{area.title}</h3><p>{area.summary}</p></div>
                 <span className="card-link">Ver orientações <ArrowRight size={16} aria-hidden="true" /></span>
               </Link>
