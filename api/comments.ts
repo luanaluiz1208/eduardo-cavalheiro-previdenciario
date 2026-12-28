@@ -60,6 +60,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
   const input = normalizeComment(body);
   if (!slug || !input) return sendJson(response, 400, { error: "Preencha nome, e-mail válido e comentário." });
 
+  if (!sql) return sendJson(response, 503, { error: "Banco de dados ainda não configurado." });
   await ensureSchema(sql);
   const id = randomUUID();
   const rows = await sql`INSERT INTO comments (id, article_slug, name, email, message, created_at)
