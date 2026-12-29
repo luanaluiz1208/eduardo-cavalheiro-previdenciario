@@ -16,6 +16,7 @@ export type BlogArticle = {
   sections: BlogSection[];
   sourceLabel: string;
   sourceUrl: string;
+  ogImage?: string;
 };
 
 export const blogArticles: BlogArticle[] = [
@@ -34,6 +35,7 @@ export const blogArticles: BlogArticle[] = [
     ],
     sourceLabel: "Solicitar Aposentadoria por Idade Urbana — gov.br",
     sourceUrl: "https://www.gov.br/pt-br/servicos/solicitar-aposentadoria-por-idade-trabalhador-urbano",
+    ogImage: "/assets/og-articles/aposentadoria-por-idade-por-onde-comecar.png",
   },
   {
     slug: "beneficio-por-incapacidade-temporaria-documentos",
@@ -49,6 +51,7 @@ export const blogArticles: BlogArticle[] = [
     ],
     sourceLabel: "Auxílio por Incapacidade Temporária — gov.br",
     sourceUrl: "https://www.gov.br/inss/pt-br/direitos-e-deveres/beneficios-por-incapacidade/auxilio-por-incapacidade-temporaria",
+    ogImage: "/assets/og-articles/beneficio-por-incapacidade-temporaria-documentos.png",
   },
   {
     slug: "bpc-loas-e-cadunico-o-que-observar",
@@ -64,6 +67,7 @@ export const blogArticles: BlogArticle[] = [
     ],
     sourceLabel: "Benefício Assistencial à Pessoa com Deficiência — gov.br",
     sourceUrl: "https://www.gov.br/inss/pt-br/direitos-e-deveres/beneficios-assistenciais/beneficio-assistencial-a-pessoa-com-deficiencia-bpc-loas",
+    ogImage: "/assets/og-articles/bpc-loas-e-cadunico-o-que-observar.png",
   },
 ];
 

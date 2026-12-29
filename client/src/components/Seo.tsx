@@ -5,7 +5,7 @@ import { blogArticles as fallbackArticles, type BlogArticle } from "@/data/blog"
 import { useSiteContent, type SiteContentValues } from "@/data/siteContent";
 
 const SITE_URL = "https://adveduardocavalheiro.com.br";
-const DEFAULT_IMAGE = `${SITE_URL}/assets/logo-eduardo-ferreira-cavalheiro-original.jpeg`;
+const DEFAULT_IMAGE = `${SITE_URL}/assets/og-default.png`;
 const PERSON_ID = `${SITE_URL}/#eduardo-ferreira-cavalheiro`;
 const SERVICE_ID = `${SITE_URL}/#legal-service`;
 
@@ -15,6 +15,16 @@ function absoluteUrl(path: string) {
 
 function plainText(value: string) {
   return value.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function truncateDescription(value: string, maxLength = 155) {
+  const text = plainText(value);
+  if (text.length <= maxLength) return text;
+  return `${text.slice(0, maxLength - 1).replace(/\s+\S*$/, "").trim()}…`;
+}
+
+function articleImage(article: BlogArticle) {
+  return article.ogImage ? absoluteUrl(article.ogImage) : DEFAULT_IMAGE;
 }
 
 function articleDateToIso(value: string) {
@@ -161,8 +171,8 @@ export default function Seo() {
     const isUnknownBlogArticle = Boolean(articleMatch && !article);
     const isUnknownRoute = isNotFound || isUnknownBlogArticle || (!areaMatch && location !== "/" && !location.startsWith("/blog"));
 
-    let title = "Eduardo Ferreira Cavalheiro | Direito Previdenciário";
-    let description = "Eduardo Ferreira Cavalheiro, advogado previdenciarista em Itaperuna/RJ. Orientação em aposentadorias, benefícios do INSS, BPC/LOAS e planejamento previdenciário.";
+    let title = "Advogado Previdenciário em Itaperuna/RJ | Eduardo Ferreira Cavalheiro";
+    let description = "Advogado previdenciário em Itaperuna/RJ: orientação em aposentadorias, benefícios do INSS, BPC/LOAS e atendimento online em todo o Brasil.";
     let path = location || "/";
     let image = DEFAULT_IMAGE;
     let schema: Record<string, unknown> = {
@@ -185,8 +195,9 @@ export default function Seo() {
       ];
     } else if (articleMatch && article) {
       title = `${article.title} | Eduardo Ferreira Cavalheiro`;
-      description = article.excerpt;
+      description = truncateDescription(article.excerpt);
       path = `/blog/${article.slug}`;
+      image = articleImage(article);
       schema["@graph"] = [
         legalServiceSchema(content),
         personSchema(),
@@ -208,8 +219,8 @@ export default function Seo() {
         breadcrumbSchema([{ name: "Início", path: "/" }, { name: "Blog", path: "/blog" }, { name: article.title, path }]),
       ];
     } else if (area) {
-      title = `${area.title} | Eduardo Ferreira Cavalheiro`;
-      description = `${area.summary} Atendimento previdenciário em Itaperuna/RJ e on-line em todo o Brasil.`;
+      title = `${area.title}: quem tem direito e requisitos | Eduardo Cavalheiro`;
+      description = truncateDescription(`${area.title}: entenda quem pode ter direito, os requisitos gerais e como funciona a análise previdenciária em Itaperuna/RJ e on-line.`);
       path = `/areas/${area.slug}`;
       schema["@graph"] = [
         legalServiceSchema(content),
