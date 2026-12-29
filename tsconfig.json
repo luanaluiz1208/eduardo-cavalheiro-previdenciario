@@ -20,5 +20,5 @@
       "@/*": ["client/src/*"]
     }
   },
-  "include": ["client/src/main.tsx", "vite.config.ts"]
+  "include": ["client/src/main.tsx", "client/src/ssr.tsx", "client/src/seoData.ts", "vite.config.ts"]
 }
