@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { renderRoute, areas, blogArticles, getSeoData, absoluteSeoUrl } from "../dist-ssr/ssr.js";
+import { renderRoute, areas, blogArticles, getSeoData, absoluteSeoUrl, getStructuredData } from "../dist-ssr/ssr.js";
 
 const root = process.cwd();
 const dist = path.join(root, "dist");
@@ -19,6 +19,10 @@ function escapeHtml(value) {
 
 function replaceMeta(html, route) {
   const seo = getSeoData(route, blogArticles);
+  const structuredData = JSON.stringify(getStructuredData(route, blogArticles))
+    .replaceAll("<", "\\u003c")
+    .replaceAll(">", "\\u003e")
+    .replaceAll("&", "\\u0026");
   const tags = [
     `<meta name="description" content="${escapeHtml(seo.description)}" />`,
     `<link rel="canonical" href="${seo.path === "/" ? absoluteSeoUrl("/") : absoluteSeoUrl(seo.path)}" />`,
@@ -33,6 +37,7 @@ function replaceMeta(html, route) {
     `<meta name="twitter:description" content="${escapeHtml(seo.description)}" />`,
     `<meta name="twitter:image" content="${seo.image}" />`,
     `<meta name="robots" content="${seo.robots}" />`,
+    `<script type="application/ld+json" data-ssg-structured-data="true">${structuredData}</script>`,
   ].join("\n    ");
   const cleanHtml = html
     .replace(/<meta name="description"[^>]*\/>/, "")

@@ -3,9 +3,9 @@ import { Router } from "wouter";
 import App from "./App";
 import { areas } from "./data/areas";
 import { blogArticles } from "./data/blog";
-import { absoluteSeoUrl, getSeoData } from "./seoData";
+import { absoluteSeoUrl, getSeoData, getStructuredData } from "./seoData";
 
-export { absoluteSeoUrl, areas, blogArticles, getSeoData };
+export { absoluteSeoUrl, areas, blogArticles, getSeoData, getStructuredData };
 
 export function renderRoute(path: string) {
   return renderToString(
